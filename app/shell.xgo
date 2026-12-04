@@ -63,7 +63,7 @@ func (s *shell) root(c *ui.Context) {
 
 func (s *shell) projectSidebar(c *ui.Context) {
 	t := c.Theme()
-	ui.Column(c).Width(220).Shrink(0).Fill().Padding(8).Gap(2).Background(t.Surface).Children(func() {
+	ui.Column(c).Width(220).Shrink(0).Padding(8).Gap(2).Background(t.Surface).Children(func() {
 		ui.Row(c).Padding(8, 8).Children(func() {
 			ui.Text(c, "项目").TextColor(t.TextMuted).FontSize(12)
 		})
@@ -159,7 +159,7 @@ func (s *shell) pickProject() {
 // docsPanel lists the active project's files.
 func (s *shell) docsPanel(c *ui.Context) {
 	t := c.Theme()
-	ui.Column(c).Width(260).Shrink(0).Fill().Padding(8).Gap(2).Background(t.Surface).Children(func() {
+	ui.Column(c).Width(260).Shrink(0).Padding(8).Gap(2).Background(t.Surface).Children(func() {
 		ui.Row(c).Padding(8, 8).Gap(8).Children(func() {
 			ui.Text(c, "文档").TextColor(t.TextMuted).FontSize(12).Grow(1)
 			if s.activeProjectPath() != "" && ui.Button(c, "刷新").Clicked() {

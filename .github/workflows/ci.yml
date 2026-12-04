@@ -23,6 +23,8 @@ jobs:
         run: xgo build -o bin/nayuta ./cmd/nayuta
       - name: Build desktop app
         run: xgo build -o bin/nayuta-spike ./app
+      - name: Layout guard
+        run: sh scripts/layout-guard.sh
       - name: Go toolchain reads generated code
         run: |
           xgo go ./app ./internal/...
