@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -153,10 +154,60 @@ func (s *shell) openFileTab(path string) {
 	id := fmt.Sprintf("file#%d", s.seq)
 	s.mu.Lock()
 	s.files[id] = doc
+	s.opened = path
 	s.tabs = append(s.tabs, tab{id: id, title: filepath.Base(path), view: "file"})
 	s.sel = len(s.tabs) - 1
 	s.mu.Unlock()
 	s.refresh()
+}
+
+type explorerNode struct {
+	rel   string
+	label string
+	abs   string
+	dir   bool
+	depth int
+}
+
+// explorerNodes flattens the visible tree: folders first, then files,
+// descending only into expanded folders.
+func (s *shell) explorerNodes() []explorerNode {
+	root := s.activeProjectPath()
+	if root == "" || s.docs == nil {
+		return nil
+	}
+	filesByDir := map[string][]fileEntry{}
+	dirChildren := map[string][]string{}
+	for e in s.docs {
+		filesByDir[e.dir] = append(filesByDir[e.dir], e)
+	}
+	for e in s.docs {
+		for d := e.dir; d != "."; d = filepath.Dir(d) {
+			parent := filepath.Dir(d)
+			if !slices.Contains(dirChildren[parent], d) {
+				dirChildren[parent] = append(dirChildren[parent], d)
+			}
+		}
+	}
+	var walk func(dir string, depth int) []explorerNode
+	walk = func(dir string, depth int) []explorerNode {
+		var out []explorerNode
+		subs := dirChildren[dir]
+		sort.Strings(subs)
+		for d in subs {
+			out = append(out, explorerNode{rel: d, label: filepath.Base(d), abs: filepath.Join(root, d), dir: true, depth: depth})
+			if s.expanded[d] {
+				out = append(out, walk(d, depth+1)...)
+			}
+		}
+		list := filesByDir[dir]
+		sort.Slice(list, func(i, j int) bool { return list[i].rel < list[j].rel })
+		for e in list {
+			out = append(out, explorerNode{rel: e.rel, label: filepath.Base(e.rel), abs: e.abs, depth: depth})
+		}
+		return out
+	}
+	return walk(".", 0)
 }
 
 func (s *shell) filePage(c *ui.Context, tb tab) {
@@ -179,10 +230,11 @@ func (s *shell) filePage(c *ui.Context, tb tab) {
 			} else if doc.lang != "" {
 				s.renderCode(c, doc)
 			} else {
-				ui.Column(c).FillWidth().Padding(16, 24).Gap(2).Children(func() {
+				ui.Column(c).Grow(1).FillWidth().Background(vscodeDark.bg).Children(func() {
 					for i, ln in doc.lines {
-						ui.Row(c.Key(fmt.Sprintf("l%d", i))).Children(func() {
-							ui.Textf(c, "%6d  %s", i+1, ln).FontSize(13)
+						ui.Row(c.Key(fmt.Sprintf("l%d", i))).Padding(0, 16).Children(func() {
+							ui.Textf(c, "%4d ", i+1).Font("Menlo").FontSize(13).TextColor(vscodeDark.lineNo)
+							ui.Text(c, ln).Font("Menlo").FontSize(13).TextColor(vscodeDark.fg)
 						})
 					}
 				})
@@ -191,38 +243,50 @@ func (s *shell) filePage(c *ui.Context, tb tab) {
 	})
 }
 
+// vscodeDark is the palette of VS Code's default dark theme.
+var vscodeDark = struct {
+	bg, fg, lineNo, keyword, str, comment, num ui.Color
+}{
+	bg:      ui.RGB(30, 30, 30),
+	fg:      ui.RGB(212, 212, 212),
+	lineNo:  ui.RGB(133, 133, 133),
+	keyword: ui.RGB(86, 156, 214),
+	str:     ui.RGB(206, 145, 120),
+	comment: ui.RGB(106, 153, 85),
+	num:     ui.RGB(181, 206, 168),
+}
+
+func vscodeColor(st highlight.Style) ui.Color {
+	switch st {
+	case highlight.Keyword:
+		return vscodeDark.keyword
+	case highlight.Str:
+		return vscodeDark.str
+	case highlight.Comment:
+		return vscodeDark.comment
+	case highlight.Number:
+		return vscodeDark.num
+	default:
+		return vscodeDark.fg
+	}
+}
+
 func (s *shell) renderCode(c *ui.Context, doc *fileDoc) {
-	t := c.Theme()
-	ui.Column(c).FillWidth().Padding(16, 24).Gap(2).Children(func() {
+	ui.Column(c).Grow(1).FillWidth().Background(vscodeDark.bg).Children(func() {
 		for i, ln in doc.lines {
-			ui.Row(c.Key(fmt.Sprintf("l%d", i))).Children(func() {
-				ui.Textf(c, "%6d ", i+1).TextColor(t.TextMuted).FontSize(13)
+			ui.Row(c.Key(fmt.Sprintf("l%d", i))).Padding(0, 16).Children(func() {
+				ui.Textf(c, "%4d ", i+1).Font("Menlo").FontSize(13).TextColor(vscodeDark.lineNo)
 				spans := highlight.Line(doc.lang, ln)
 				if len(spans) == 0 {
-					ui.Text(c, ln).FontSize(13)
+					ui.Text(c, ln).Font("Menlo").FontSize(13).TextColor(vscodeDark.fg)
 				} else {
 					for sp in spans {
-						ui.Text(c, sp.Text).FontSize(13).TextColor(styleColor(t, sp.Style))
+						ui.Text(c, sp.Text).Font("Menlo").FontSize(13).TextColor(vscodeColor(sp.Style))
 					}
 				}
 			})
 		}
 	})
-}
-
-func styleColor(t *ui.Theme, st highlight.Style) ui.Color {
-	switch st {
-	case highlight.Keyword:
-		return t.Accent
-	case highlight.Str:
-		return t.Success
-	case highlight.Comment:
-		return t.TextMuted
-	case highlight.Number:
-		return t.Warning
-	default:
-		return t.Text
-	}
 }
 
 func (s *shell) renderMD(c *ui.Context, blocks []mdview.Block) {
