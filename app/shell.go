@@ -21,13 +21,14 @@ type shell struct {
 	sel    int
 	seq    int
 	terms  map[string]*terminal.Terminal
+	files  map[string]*fileDoc
 	lastEr string
 	agents map[string]agents.Result
 	mu     sync.Mutex
 }
 
 func newShell() *shell {
-	return &shell{terms: map[string]*terminal.Terminal{}}
+	return &shell{terms: map[string]*terminal.Terminal{}, files: map[string]*fileDoc{}}
 }
 
 func (s *shell) refresh() {
@@ -147,6 +148,10 @@ func (s *shell) tabContent(c *ui.Context) {
 		}
 	case "settings":
 		s.settingsPage(c)
+	case "artifacts":
+		s.artifactsPage(c)
+	case "file":
+		s.filePage(c, tb)
 	default:
 		s.notReadyPage(c, tb)
 	}

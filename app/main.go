@@ -18,6 +18,12 @@ import (
 
 func main() {
 	s := newShell()
+	if !mygo.App.RequestSingleInstanceLock() {
+		return
+	}
+	mygo.App.OnSecondInstance(func(args []string, wd string) {
+		s.show()
+	})
 
 	mygo.App.WhenReady(func() {
 		s.win = mygo.NewWindow(mygo.WindowOptions{

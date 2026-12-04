@@ -24,7 +24,7 @@ var viewDefs = []viewDef{
 	{ id: "runs", label: "Runs", group: "工作", ready: false },
 	{ id: "agents", label: "Agents", group: "资源", ready: false },
 	{ id: "automations", label: "自动化", group: "资源", ready: false },
-	{ id: "artifacts", label: "产物", group: "资源", ready: false },
+	{ id: "artifacts", label: "产物", group: "资源", ready: true },
 	{ id: "terminal", label: "终端", group: "系统", ready: true },
 	{ id: "settings", label: "设置", group: "系统", ready: true },
 }
