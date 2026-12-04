@@ -8,6 +8,8 @@
 
 **Status: chartered on 2026-12-04 · design stage · no usable code yet**
 
+> **Project note**: This project is autonomously derived and built with agent development tools—from charter and architecture to documentation and code, it is driven by agents under human goal-setting and review.
+
 ---
 
 ## What it is
