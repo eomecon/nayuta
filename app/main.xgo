@@ -46,9 +46,10 @@ func main() {
 			}
 		}
 		s.win = mygo.NewWindow(mygo.WindowOptions{
-			Title:  "nayuta",
-			Width:  1100,
-			Height: 720,
+			Title:         "nayuta",
+			Width:         1100,
+			Height:        720,
+			TitleBarStyle: mygo.TitleBarHidden,
 			Content: ui.View(func(c *ui.Context) {
 				s.root(c)
 			}),
