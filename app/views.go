@@ -62,11 +62,18 @@ func (s *shell) openTab(view string) {
 			s.refresh()
 			return
 		}
+		s.mu.Lock()
 		s.terms[id] = term
-		tb.title = fmt.Sprintf("终端 %d", s.seq)
+		s.tabs = append(s.tabs, tb)
+		s.sel = len(s.tabs) - 1
+		s.mu.Unlock()
+		s.refresh()
+		return
 	}
+	s.mu.Lock()
 	s.tabs = append(s.tabs, tb)
 	s.sel = len(s.tabs) - 1
+	s.mu.Unlock()
 	s.refresh()
 }
 
@@ -74,6 +81,7 @@ func (s *shell) closeTab(i int) {
 	if i < 0 || i >= len(s.tabs) {
 		return
 	}
+	s.mu.Lock()
 	id := s.tabs[i].id
 	if t, ok := s.terms[id]; ok {
 		t.Close()
@@ -83,6 +91,7 @@ func (s *shell) closeTab(i int) {
 	if s.sel >= len(s.tabs) {
 		s.sel = len(s.tabs) - 1
 	}
+	s.mu.Unlock()
 	s.refresh()
 }
 
@@ -98,24 +107,6 @@ func (s *shell) homePage(c *ui.Context) {
 			}
 			if ui.Button(c, "打开设置").Clicked() {
 				s.openTab("settings")
-			}
-		})
-	})
-}
-
-func (s *shell) settingsPage(c *ui.Context) {
-	t := c.Theme()
-	ui.Column(c).Grow(1).FillWidth().Padding(24).Gap(12).Children(func() {
-		ui.Text(c, "设置").FontSize(18)
-		ui.Text(c, "Agent 检测与安装在此页接入（Batch 3，M0-11 ~ M0-16）。").
-			TextColor(t.TextMuted)
-		ui.Column(c).Grow(1).FillWidth().Gap(8).Children(func() {
-			for _, name := range []string{"claude", "codex", "hermes"} {
-				ui.Row(c.Key(name)).Padding(12, 16).Gap(12).Radius(10).Background(t.Surface).Label(name).
-					Children(func() {
-						ui.Text(c, name).Grow(1)
-						ui.Text(c, "检测未接入").TextColor(t.TextMuted)
-					})
 			}
 		})
 	})

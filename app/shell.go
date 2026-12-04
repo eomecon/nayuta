@@ -1,9 +1,12 @@
 package main
 
 import (
+	"sync"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
+	"github.com/eomecon/nayuta/internal/agents"
 )
 
 type tab struct {
@@ -19,6 +22,8 @@ type shell struct {
 	seq    int
 	terms  map[string]*terminal.Terminal
 	lastEr string
+	agents map[string]agents.Result
+	mu     sync.Mutex
 }
 
 func newShell() *shell {

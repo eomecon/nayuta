@@ -13,6 +13,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+	"github.com/eomecon/nayuta/internal/agents"
 )
 
 func main() {
@@ -43,6 +44,8 @@ func main() {
 		} else {
 			_ = tray
 		}
+		s.ensureAgents()
+		go agents.ProbeAll(agents.Presets(), s.probeInto)
 		s.show()
 	})
 	mygo.App.OnWindowAllClosed(func() {})
