@@ -2,26 +2,99 @@ package main
 
 import (
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+	"github.com/eomecon/nayuta/internal/highlight"
 	"github.com/eomecon/nayuta/internal/mdview"
 )
 
 const fileCap = 2 << 20
 const lineCap = 4000
+const listCap = 2000
 
 type fileDoc struct {
 	path   string
 	isMD   bool
+	lang   string
 	lines  []string
 	blocks []mdview.Block
 	warn   string
+}
+
+type fileEntry struct {
+	rel  string
+	abs  string
+	dir  string
+	kind string
+}
+
+var skipDirs = map[string]bool{
+	".git": true, ".idea": true, ".vscode": true, "node_modules": true,
+	"__pycache__": true, "dist": true, "build": true, "bin": true,
+	"target": true, "vendor": true, "coverage": true,
+}
+
+var binExts = map[string]bool{
+	"png": true, "jpg": true, "jpeg": true, "gif": true, "webp": true,
+	"ico": true, "icns": true, "pdf": true, "zip": true, "tar": true,
+	"gz": true, "bz2": true, "xz": true, "7z": true, "dylib": true,
+	"so": true, "dll": true, "exe": true, "bin": true, "dmg": true,
+	"pkg": true, "app": true, "jar": true, "class": true, "woff": true,
+	"woff2": true, "ttf": true, "otf": true,
+}
+
+// listFiles walks root into a flat, path-sorted list of viewable files.
+func listFiles(root string) []fileEntry {
+	var out []fileEntry
+	filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		name := d.Name()
+		if d.IsDir() {
+			if p != root && (skipDirs[name] || strings.HasPrefix(name, ".")) {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if strings.HasPrefix(name, ".") || len(out) >= listCap {
+			return nil
+		}
+		if binExts[strings.TrimPrefix(filepath.Ext(name), ".")] {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, p)
+		out = append(out, fileEntry{
+			rel:  rel,
+			abs:  p,
+			dir:  filepath.Dir(rel),
+			kind: kindOf(name),
+		})
+		return nil
+	})
+	sort.Slice(out, func(i, j int) bool { return out[i].rel < out[j].rel })
+	return out
+}
+
+func kindOf(name string) string {
+	ext := filepath.Ext(name)
+	switch strings.ToLower(ext) {
+	case ".md", ".markdown":
+		return "md"
+	default:
+		if highlight.Lang(ext) != "" {
+			return "code"
+		}
+	}
+	return "text"
 }
 
 func loadFileDoc(path string) (*fileDoc, error) {
@@ -37,6 +110,7 @@ func loadFileDoc(path string) (*fileDoc, error) {
 		}
 		return false
 	}()
+	d.lang = highlight.Lang(filepath.Ext(path))
 	if len(data) > fileCap {
 		data = data[:fileCap]
 		d.warn = "文件超过 2MB，只显示前 2MB"
@@ -95,6 +169,8 @@ func (s *shell) filePage(c *ui.Context, tb tab) {
 		ui.Scroll(c).Grow(1).FillWidth().Children(func() {
 			if doc.isMD {
 				s.renderMD(c, doc.blocks)
+			} else if doc.lang != "" {
+				s.renderCode(c, doc)
 			} else {
 				ui.Column(c).FillWidth().Padding(16, 24).Gap(2).Children(func() {
 					for i, ln in doc.lines {
@@ -106,6 +182,40 @@ func (s *shell) filePage(c *ui.Context, tb tab) {
 			}
 		})
 	})
+}
+
+func (s *shell) renderCode(c *ui.Context, doc *fileDoc) {
+	t := c.Theme()
+	ui.Column(c).FillWidth().Padding(16, 24).Gap(2).Children(func() {
+		for i, ln in doc.lines {
+			ui.Row(c.Key(fmt.Sprintf("l%d", i))).Children(func() {
+				ui.Textf(c, "%6d ", i+1).TextColor(t.TextMuted).FontSize(13)
+				spans := highlight.Line(doc.lang, ln)
+				if len(spans) == 0 {
+					ui.Text(c, ln).FontSize(13)
+				} else {
+					for sp in spans {
+						ui.Text(c, sp.Text).FontSize(13).TextColor(styleColor(t, sp.Style))
+					}
+				}
+			})
+		}
+	})
+}
+
+func styleColor(t *ui.Theme, st highlight.Style) ui.Color {
+	switch st {
+	case highlight.Keyword:
+		return t.Accent
+	case highlight.Str:
+		return t.Success
+	case highlight.Comment:
+		return t.TextMuted
+	case highlight.Number:
+		return t.Warning
+	default:
+		return t.Text
+	}
 }
 
 func (s *shell) renderMD(c *ui.Context, blocks []mdview.Block) {

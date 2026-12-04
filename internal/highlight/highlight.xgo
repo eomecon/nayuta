@@ -1,0 +1,151 @@
+// Package highlight tokenizes a line of code into colored spans.
+// Multi-line strings and block comments are not tracked across lines.
+package highlight
+
+import "strings"
+
+type Style int
+
+const (
+	Plain Style = iota
+	Keyword
+	Str
+	Comment
+	Number
+)
+
+type Span struct {
+	Text  string
+	Style Style
+}
+
+type langDef struct {
+	keywords     map[string]bool
+	lineComments []string
+	quotes       []byte
+}
+
+var defs = map[string]langDef{
+	"go":   {set("break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var true false nil iota"), []string{"//"}, []byte{'"', '`'}},
+	"js":   {set("var let const function class if else for while do return import export from new this typeof instanceof async await extends implements try catch finally throw switch case break continue default true false null undefined"), []string{"//"}, []byte{'"', '\'', '`'}},
+	"ts":   {set("var let const function class if else for while do return import export from new this typeof instanceof async await extends implements interface type enum declare namespace try catch finally throw switch case break continue default true false null undefined readonly public private protected static"), []string{"//"}, []byte{'"', '\'', '`'}},
+	"py":   {set("def class if elif else for while return import from as with try except finally raise lambda pass break continue global nonlocal yield async await in is not and or del assert True False None self"), []string{"#"}, []byte{'"', '\''}},
+	"json": {set("true false null"), nil, []byte{'"'}},
+	"yaml": {set("true false null yes no on off"), []string{"#"}, []byte{'"'}},
+	"sh":   {set("if then elif else fi for while until do done case esac function echo exit return export local set unset source alias in"), []string{"#"}, []byte{'"', '\''}},
+}
+
+// Lang maps a file extension to a highlight language, "" if unknown.
+func Lang(ext string) string {
+	switch strings.ToLower(strings.TrimPrefix(ext, ".")) {
+	case "go", "xgo":
+		return "go"
+	case "js", "mjs", "cjs":
+		return "js"
+	case "ts", "tsx", "jsx":
+		return "ts"
+	case "py":
+		return "py"
+	case "json":
+		return "json"
+	case "yaml", "yml":
+		return "yaml"
+	case "sh", "bash", "zsh":
+		return "sh"
+	}
+	return ""
+}
+
+func set(words string) map[string]bool {
+	m := map[string]bool{}
+	for w in strings.Fields(words) {
+		m[w] = true
+	}
+	return m
+}
+
+// Line splits one line into colored spans.
+func Line(lang, line string) []Span {
+	def, ok := defs[lang]
+	if !ok {
+		return nil
+	}
+	var out []Span
+	var word strings.Builder
+	flush := func() {
+		if word.Len() == 0 {
+			return
+		}
+		w := word.String()
+		st := Plain
+		if def.keywords[w] {
+			st = Keyword
+		} else if isNumber(w) {
+			st = Number
+		}
+		out = append(out, Span{Text: w, Style: st})
+		word.Reset()
+	}
+	i := 0
+	for i < len(line) {
+		ch := line[i]
+		if isWordChar(ch) {
+			word.WriteByte(ch)
+			i++
+			continue
+		}
+		flush()
+		handled := false
+		for q in def.quotes {
+			if ch == q {
+				j := i + 1
+				for j < len(line) {
+					if line[j] == '\\' {
+						j += 2
+						continue
+					}
+					if line[j] == q {
+						j++
+						break
+					}
+					j++
+				}
+				if j > len(line) {
+					j = len(line)
+				}
+				out = append(out, Span{Text: line[i:j], Style: Str})
+				i = j
+				handled = true
+				break
+			}
+		}
+		if handled {
+			continue
+		}
+		for _, c := range def.lineComments {
+			if strings.HasPrefix(line[i:], c) {
+				out = append(out, Span{Text: line[i:], Style: Comment})
+				return out
+			}
+		}
+		i++
+	}
+	flush()
+	return out
+}
+
+func isWordChar(b byte) bool {
+	return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_'
+}
+
+func isNumber(w string) bool {
+	if w == "" {
+		return false
+	}
+	for i := 0; i < len(w); i++ {
+		if w[i] < '0' || w[i] > '9' {
+			return false
+		}
+	}
+	return true
+}

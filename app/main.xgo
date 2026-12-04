@@ -41,6 +41,7 @@ func main() {
 				s.projects = ps
 				if len(ps) > 0 {
 					s.active = 0
+					s.reloadDocs()
 				}
 			}
 		}
