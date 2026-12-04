@@ -1,5 +1,6 @@
 import (
 	"github.com/eomecon/nayuta/internal/agents"
+	"github.com/eomecon/nayuta/internal/logx"
 )
 
 var (
@@ -12,6 +13,7 @@ long `Agents probes the preset agent CLIs (claude, codex, hermes) and
 prints install state, version and path for each.`
 
 run => {
+	logx.Init("")
 	for p in agents.Presets() {
 		r := agents.Probe(p)
 		switch r.Status {

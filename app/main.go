@@ -9,11 +9,13 @@ import (
 	"image"
 	"image/color"
 	"image/png"
-	"log"
+	"log/slog"
+	"os"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 	"github.com/eomecon/nayuta/internal/agents"
+	"github.com/eomecon/nayuta/internal/logx"
 )
 
 func main() {
@@ -26,6 +28,12 @@ func main() {
 	})
 
 	mygo.App.WhenReady(func() {
+		if dir, err := mygo.App.Path(mygo.PathLogs); err == nil {
+			logx.Init(dir)
+		} else {
+			logx.Init("")
+		}
+		slog.Info("app starting")
 		s.win = mygo.NewWindow(mygo.WindowOptions{
 			Title:  "nayuta",
 			Width:  1100,
@@ -46,7 +54,7 @@ func main() {
 			}),
 		})
 		if err != nil {
-			log.Print("tray:", err)
+			slog.Warn("tray init failed", "err", err.Error())
 		} else {
 			_ = tray
 		}
@@ -56,7 +64,8 @@ func main() {
 	})
 	mygo.App.OnWindowAllClosed(func() {})
 	if err := mygo.App.Run(); err != nil {
-		log.Fatal(err)
+		slog.Error("app run failed", "err", err.Error())
+		os.Exit(1)
 	}
 }
 

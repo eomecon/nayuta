@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"strings"
 
 	"github.com/egoist/mygo/plugins/terminal"
@@ -154,6 +155,7 @@ func (s *shell) openInstallTab(title, script string, names []string) {
 	})
 	if err != nil {
 		s.lastEr = "terminal: " + err.Error()
+		slog.Warn("terminal create failed", "err", err.Error())
 		s.refresh()
 		return
 	}

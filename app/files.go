@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -63,6 +64,7 @@ func (s *shell) openFileTab(path string) {
 	doc, err := loadFileDoc(path)
 	if err != nil {
 		s.lastEr = err.Error()
+		slog.Warn("file open failed", "path", path, "err", err.Error())
 		s.refresh()
 		return
 	}
