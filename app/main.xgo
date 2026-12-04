@@ -16,6 +16,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/eomecon/nayuta/internal/agents"
 	"github.com/eomecon/nayuta/internal/logx"
+	"github.com/eomecon/nayuta/internal/project"
 )
 
 func main() {
@@ -34,6 +35,15 @@ func main() {
 			logx.Init("")
 		}
 		slog.Info("app starting")
+		if dir, err := mygo.App.Path(mygo.PathUserData); err == nil {
+			s.store = project.NewStore(dir)
+			if ps, err := s.store.List(); err == nil {
+				s.projects = ps
+				if len(ps) > 0 {
+					s.active = 0
+				}
+			}
+		}
 		s.win = mygo.NewWindow(mygo.WindowOptions{
 			Title:  "nayuta",
 			Width:  1100,

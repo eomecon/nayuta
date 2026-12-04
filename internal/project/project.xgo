@@ -1,0 +1,68 @@
+// Package project stores the user's added local projects.
+package project
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+// Project is one added local folder.
+type Project struct {
+	Name    string    `json:"name"`
+	Path    string    `json:"path"`
+	AddedAt time.Time `json:"addedAt"`
+}
+
+// Store persists the project list as JSON under dir.
+type Store struct {
+	dir string
+}
+
+func NewStore(dir string) *Store {
+	return &Store{dir: dir}
+}
+
+func (s *Store) List() ([]Project, error) {
+	data, err := os.ReadFile(s.file())
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	var ps []Project
+	if err := json.Unmarshal(data, &ps); err != nil {
+		return nil, err
+	}
+	return ps, nil
+}
+
+// Add appends path (deduped by path) and saves.
+func (s *Store) Add(path string) ([]Project, error) {
+	ps, err := s.List()
+	if err != nil {
+		return nil, err
+	}
+	for p in ps if p.Path == path {
+		return ps, nil
+	}
+	ps = append(ps, Project{Name: filepath.Base(path), Path: path, AddedAt: time.Now()})
+	return ps, s.Save(ps)
+}
+
+func (s *Store) Save(ps []Project) error {
+	if err := os.MkdirAll(s.dir, 0o755); err != nil {
+		return err
+	}
+	data, err := json.MarshalIndent(ps, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(s.file(), data, 0o600)
+}
+
+func (s *Store) file() string {
+	return filepath.Join(s.dir, "projects.json")
+}

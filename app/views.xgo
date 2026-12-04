@@ -103,6 +103,9 @@ func (s *shell) homePage(c *ui.Context) {
 			if ui.PrimaryButton(c, "打开终端").Clicked() {
 				s.openTab("terminal")
 			}
+			if ui.Button(c, "打开产物").Clicked() {
+				s.openTab("artifacts")
+			}
 			if ui.Button(c, "打开设置").Clicked() {
 				s.openTab("settings")
 			}

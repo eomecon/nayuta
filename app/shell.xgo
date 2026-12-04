@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
 	"github.com/eomecon/nayuta/internal/agents"
+	"github.com/eomecon/nayuta/internal/project"
 )
 
 type tab struct {
@@ -16,19 +17,26 @@ type tab struct {
 }
 
 type shell struct {
-	win    *mygo.Window
-	tabs   []tab
-	sel    int
-	seq    int
-	terms  map[string]*terminal.Terminal
-	files  map[string]*fileDoc
-	lastEr string
-	agents map[string]agents.Result
-	mu     sync.Mutex
+	win      *mygo.Window
+	tabs     []tab
+	sel      int
+	seq      int
+	terms    map[string]*terminal.Terminal
+	files    map[string]*fileDoc
+	lastEr   string
+	agents   map[string]agents.Result
+	mu       sync.Mutex
+	store    *project.Store
+	projects []project.Project
+	active   int
 }
 
 func newShell() *shell {
-	return &shell{terms: map[string]*terminal.Terminal{}, files: map[string]*fileDoc{}}
+	return &shell{
+		terms:  map[string]*terminal.Terminal{},
+		files:  map[string]*fileDoc{},
+		active: -1,
+	}
 }
 
 func (s *shell) refresh() {
@@ -37,55 +45,97 @@ func (s *shell) refresh() {
 	}
 }
 
-// root is the frame: nav list + tabbed main area over a status bar.
+// root is the frame: project sidebar | content | document list, over a
+// status bar.
 func (s *shell) root(c *ui.Context) {
 	ui.Column(c).Fill().Children(func() {
 		ui.Row(c).Grow(1).Fill().AlignItems(ui.Stretch).Children(func() {
-			s.navList(c)
+			s.projectSidebar(c)
 			s.mainArea(c)
+			s.docsPanel(c)
 		})
 		s.statusBar(c)
 	})
 }
 
-func (s *shell) navList(c *ui.Context) {
+func (s *shell) projectSidebar(c *ui.Context) {
 	t := c.Theme()
-	ui.Column(c).Width(200).Shrink(0).Padding(8).Gap(2).Background(t.Surface).Children(func() {
-		group := ""
-		for v in viewDefs {
-			if v.group != group {
-				group = v.group
-				if group != "" {
-					ui.Row(c.Key("group:" + group)).Padding(8, 8).Children(func() {
-						ui.Text(c, group).TextColor(t.TextMuted).FontSize(12)
-					})
-				}
-			}
-			s.navRow(c, v)
+	ui.Column(c).Width(220).Shrink(0).Fill().Padding(8).Gap(2).Background(t.Surface).Children(func() {
+		ui.Row(c).Padding(8, 8).Children(func() {
+			ui.Text(c, "项目").TextColor(t.TextMuted).FontSize(12)
+		})
+		for i, p in s.projects {
+			s.projectRow(c, i, p, i == s.active)
+		}
+		if ui.Button(c, "添加项目…").Clicked() {
+			s.pickProject()
+		}
+		ui.Box(c).Grow(1)
+		if ui.Button(c, "⚙ 设置").Clicked() {
+			s.openTab("settings")
 		}
 	})
 }
 
-func (s *shell) navRow(c *ui.Context, v viewDef) {
+func (s *shell) projectRow(c *ui.Context, i int, p project.Project, active bool) {
 	t := c.Theme()
-	focus := false
-	for i, tb in s.tabs if tb.view == v.id && i == s.sel {
-		focus = true
-	}
 	bg := t.Surface
-	if focus {
+	if active {
 		bg = t.SurfacePressed
 	}
-	row := ui.Row(c.Key(v.id)).Padding(8, 10).Radius(8).Background(bg).Label(v.label)
+	row := ui.Row(c.Key(p.Path)).Padding(8, 10).Radius(8).Background(bg).Label(p.Name)
 	row.Children(func() {
-		txt := ui.Text(c, v.label).Grow(1)
-		if !v.ready {
-			txt.TextColor(t.TextMuted)
-		}
+		ui.Text(c, p.Name).Grow(1)
 	})
 	if row.Clicked() {
-		s.openTab(v.id)
+		s.active = i
+		s.refresh()
 	}
+}
+
+func (s *shell) pickProject() {
+	if s.store == nil {
+		return
+	}
+	res, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
+		Parent:            s.win,
+		Title:             "添加项目",
+		Directory:         true,
+		CreateDirectories: true,
+	})
+	if err != nil || len(res) == 0 {
+		return
+	}
+	ps, err := s.store.Add(res[0])
+	if err != nil {
+		s.lastEr = err.Error()
+		s.refresh()
+		return
+	}
+	s.projects = ps
+	for i, p in ps if p.Path == res[0] {
+		s.active = i
+	}
+	s.refresh()
+}
+
+// docsPanel lists the active project's files; population lands in M1-03.
+func (s *shell) docsPanel(c *ui.Context) {
+	t := c.Theme()
+	ui.Column(c).Width(260).Shrink(0).Fill().Padding(8).Gap(2).Background(t.Surface).Children(func() {
+		ui.Row(c).Padding(8, 8).Children(func() {
+			ui.Text(c, "文档").TextColor(t.TextMuted).FontSize(12)
+		})
+		if s.active < 0 || s.active >= len(s.projects) {
+			ui.Row(c).Padding(8, 8).Children(func() {
+				ui.Text(c, "添加一个项目开始浏览").TextColor(t.TextMuted)
+			})
+		} else {
+			ui.Row(c).Padding(8, 8).Children(func() {
+				ui.Text(c, "文档列表将在 M1-03 接入").TextColor(t.TextMuted)
+			})
+		}
+	})
 }
 
 func (s *shell) mainArea(c *ui.Context) {
@@ -119,11 +169,11 @@ func (s *shell) tabButton(c *ui.Context, i int, tb tab) {
 			s.sel = i
 			s.refresh()
 		}
-		close := ui.Row(c.Key(tb.id + ":close")).Padding(6, 8).Label("close")
-		close.Children(func() {
+		closeBtn := ui.Row(c.Key(tb.id + ":close")).Padding(6, 8).Label("close")
+		closeBtn.Children(func() {
 			ui.Text(c, "×").TextColor(t.TextMuted)
 		})
-		if close.Clicked() {
+		if closeBtn.Clicked() {
 			s.closeTab(i)
 		}
 	})
@@ -158,8 +208,8 @@ func (s *shell) tabContent(c *ui.Context) {
 func (s *shell) statusBar(c *ui.Context) {
 	t := c.Theme()
 	ui.Row(c).Padding(4, 12).Gap(16).Background(t.Surface).Children(func() {
-		ui.Text(c, "nayuta v0.0.0-dev").TextColor(t.TextMuted).FontSize(12).Grow(1)
-		ui.Textf(c, "tabs %d · batch 2 shell", len(s.tabs)).TextColor(t.TextMuted).FontSize(12)
+		ui.Text(c, "nayuta v0.1.0").TextColor(t.TextMuted).FontSize(12).Grow(1)
+		ui.Textf(c, "项目 %d · 标签 %d", len(s.projects), len(s.tabs)).TextColor(t.TextMuted).FontSize(12)
 	})
 }
 

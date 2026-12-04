@@ -63,6 +63,22 @@ func (s *shell) settingsPage(c *ui.Context) {
 		if s.lastEr != "" {
 			ui.Textf(c, "最近错误：%s", s.lastEr).TextColor(t.Danger)
 		}
+		s.plannedSection(c)
+	})
+}
+
+// plannedSection lists the milestone views that are not wired yet.
+func (s *shell) plannedSection(c *ui.Context) {
+	t := c.Theme()
+	ui.Text(c, "规划中（随里程碑点亮）").FontSize(14)
+	ui.Column(c).FillWidth().Gap(4).Children(func() {
+		for v in viewDefs if !v.ready {
+			row := ui.Row(c.Key(v.id)).Padding(8, 12).Radius(8).Background(t.Surface).Label(v.label)
+			row.Children(func() {
+				ui.Text(c, v.label).Grow(1)
+				ui.Text(c, v.group).TextColor(t.TextMuted)
+			})
+		}
 	})
 }
 

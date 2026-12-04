@@ -1,0 +1,5 @@
+go 1.27.4
+
+use .
+
+replace github.com/goplus/xgo v1.8.0 => /opt/homebrew/Cellar/xgo/1.8.0/libexec
