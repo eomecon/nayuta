@@ -48,8 +48,8 @@ func Presets() []Preset {
 		{
 			Name:    "codex",
 			Probe:   []string{"codex", "--version"},
-			Install: "npm install -g @openai/codex",
-			Note:    "需要 npm",
+			Install: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+			Note:    "官方 standalone installer；备选 npm install -g @openai/codex",
 		},
 		{
 			Name:    "hermes",
