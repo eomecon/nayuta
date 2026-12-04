@@ -67,37 +67,57 @@ func set(words string) map[string]bool {
 	return m
 }
 
-// Line splits one line into colored spans.
+// Line splits one line into colored spans, preserving every character:
+// whitespace and punctuation ride along as Plain runs.
 func Line(lang, line string) []Span {
 	def, ok := defs[lang]
 	if !ok {
 		return nil
 	}
 	var out []Span
-	var word strings.Builder
-	flush := func() {
+	emit := func(text string, st Style) {
+		if text == "" {
+			return
+		}
+		if len(out) > 0 && out[len(out)-1].Style == st {
+			out[len(out)-1].Text += text
+			return
+		}
+		out = append(out, Span{Text: text, Style: st})
+	}
+	var word, plain strings.Builder
+	flushWord := func() {
 		if word.Len() == 0 {
 			return
 		}
 		w := word.String()
-		st := Plain
-		if def.keywords[w] {
-			st = Keyword
-		} else if isNumber(w) {
-			st = Number
-		}
-		out = append(out, Span{Text: w, Style: st})
 		word.Reset()
+		switch {
+		case def.keywords[w]:
+			emit(w, Keyword)
+		case isNumber(w):
+			emit(w, Number)
+		default:
+			emit(w, Plain)
+		}
+	}
+	flushPlain := func() {
+		if plain.Len() == 0 {
+			return
+		}
+		emit(plain.String(), Plain)
+		plain.Reset()
 	}
 	i := 0
 	for i < len(line) {
 		ch := line[i]
 		if isWordChar(ch) {
+			flushPlain()
 			word.WriteByte(ch)
 			i++
 			continue
 		}
-		flush()
+		flushWord()
 		handled := false
 		for q in def.quotes {
 			if ch == q {
@@ -116,7 +136,7 @@ func Line(lang, line string) []Span {
 				if j > len(line) {
 					j = len(line)
 				}
-				out = append(out, Span{Text: line[i:j], Style: Str})
+				emit(line[i:j], Str)
 				i = j
 				handled = true
 				break
@@ -127,13 +147,16 @@ func Line(lang, line string) []Span {
 		}
 		for _, c := range def.lineComments {
 			if strings.HasPrefix(line[i:], c) {
-				out = append(out, Span{Text: line[i:], Style: Comment})
+				flushPlain()
+				emit(line[i:], Comment)
 				return out
 			}
 		}
+		plain.WriteByte(ch)
 		i++
 	}
-	flush()
+	flushWord()
+	flushPlain()
 	return out
 }
 

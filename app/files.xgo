@@ -232,9 +232,12 @@ func (s *shell) filePage(c *ui.Context, tb tab) {
 			} else {
 				ui.Column(c).Grow(1).FillWidth().Background(vscodeDark.bg).Children(func() {
 					for i, ln in doc.lines {
+						spans := []ui.Span{
+							{Text: fmt.Sprintf("%4d ", i+1), Font: "Menlo", Size: 13, Color: vscodeDark.lineNo},
+							{Text: ln, Font: "Menlo", Size: 13, Color: vscodeDark.fg},
+						}
 						ui.Row(c.Key(fmt.Sprintf("l%d", i))).Padding(0, 16).Children(func() {
-							ui.Textf(c, "%4d ", i+1).Font("Menlo").FontSize(13).TextColor(vscodeDark.lineNo)
-							ui.Text(c, ln).Font("Menlo").FontSize(13).TextColor(vscodeDark.fg)
+							ui.RichText(c, spans...)
 						})
 					}
 				})
@@ -274,16 +277,12 @@ func vscodeColor(st highlight.Style) ui.Color {
 func (s *shell) renderCode(c *ui.Context, doc *fileDoc) {
 	ui.Column(c).Grow(1).FillWidth().Background(vscodeDark.bg).Children(func() {
 		for i, ln in doc.lines {
+			spans := []ui.Span{{Text: fmt.Sprintf("%4d ", i+1), Font: "Menlo", Size: 13, Color: vscodeDark.lineNo}}
+			for sp in highlight.Line(doc.lang, ln) {
+				spans = append(spans, ui.Span{Text: sp.Text, Font: "Menlo", Size: 13, Color: vscodeColor(sp.Style)})
+			}
 			ui.Row(c.Key(fmt.Sprintf("l%d", i))).Padding(0, 16).Children(func() {
-				ui.Textf(c, "%4d ", i+1).Font("Menlo").FontSize(13).TextColor(vscodeDark.lineNo)
-				spans := highlight.Line(doc.lang, ln)
-				if len(spans) == 0 {
-					ui.Text(c, ln).Font("Menlo").FontSize(13).TextColor(vscodeDark.fg)
-				} else {
-					for sp in spans {
-						ui.Text(c, sp.Text).Font("Menlo").FontSize(13).TextColor(vscodeColor(sp.Style))
-					}
-				}
+				ui.RichText(c, spans...)
 			})
 		}
 	})

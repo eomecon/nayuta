@@ -86,6 +86,9 @@ func main() {
 		if os.Getenv("NAYUTA_VIEW") == "settings" {
 			s.enterSettings()
 		}
+		if p := os.Getenv("NAYUTA_OPEN"); p != "" {
+			s.openFileTab(p)
+		}
 		s.show()
 	})
 	mygo.App.OnWindowAllClosed(func() {})

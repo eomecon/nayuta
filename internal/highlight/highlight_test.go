@@ -74,3 +74,21 @@ func TestLineEmpty(t *testing.T) {
 		t.Fatal("unknown lang yields nil")
 	}
 }
+
+func TestLineRoundTrip(t *testing.T) {
+	lines := []string{
+		"type Span struct {",
+		"var defs = map[string]langDef{",
+		"x := 1 + 2",
+		"keywords map[string]bool",
+	}
+	for _, ln := range lines {
+		out := ""
+		for _, s := range Line("go", ln) {
+			out += s.Text
+		}
+		if out != ln {
+			t.Fatalf("lost characters:\n in: %q\nout: %q", ln, out)
+		}
+	}
+}
