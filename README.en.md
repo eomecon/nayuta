@@ -118,7 +118,7 @@ steps:
 |---|---|
 | Language | **XGo** |
 | CLI | **goplus/cobra** |
-| Desktop | **egoist/mygo** (pure Go, no cgo, WebView or native UI) |
+| Desktop | **egoist/mygo** (pure Go, no cgo, native UI rendering, no web code) |
 | Database | **SurrealDB** (local-first, graph + document) |
 | Delivery | Desktop app + CLI, optional `nayuta serve` |
 
@@ -127,7 +127,7 @@ steps:
 - **2026-12-04**: project chartered; positioning, boundaries, and stack fixed
 - Currently in the **design and ADR stage**; no runnable code yet
 - Completed:
-  - [Project charter v0.7](docs/立项书.md) (Chinese): positioning, dual lanes, core abstractions, data model, milestones, acceptance criteria
+  - [Project charter v0.9](docs/立项书.md) (Chinese): positioning, dual lanes, core abstractions, data model, milestones, acceptance criteria
   - [Feature backlog v0.1](docs/功能清单.md) (Chinese): 166 candidate features, unscheduled, not a v1 commitment
 - Next (no business code yet):
   - confirm the first agents, sources, router mode, and worker pool shape
