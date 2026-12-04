@@ -124,26 +124,23 @@ steps:
 
 ## Status
 
-- **2026-12-04**: project chartered; positioning, boundaries, and stack fixed
-- Currently in the **design and ADR stage**; no runnable code yet
+- **2026-12-04**: chartered; positioning, boundaries, stack, and all pre-M0 decisions settled
+- Entering **M0 (MVP) development preparation**; no runnable code yet
 - Completed:
-  - [Project charter v0.10](docs/立项书.md) (Chinese): positioning, dual lanes, core abstractions, data model, milestones, acceptance criteria
+  - [Project charter v0.11](docs/立项书.md) (Chinese): positioning, dual lanes, core abstractions, UI layout, data model, MVP definition, decision log
   - [Feature backlog v0.1](docs/功能清单.md) (Chinese): 166 candidate features, unscheduled, not a v1 commitment
-- Next (no business code yet):
-  - confirm the first agents, sources, router mode, and worker pool shape
-  - write ADR-001 through ADR-005
-  - define workflow schema v0 and manifest schema v0
-  - run two technical spikes: XGo + mygo, XGo + cobra
+- Next: M0 MVP—three-pane shell, agent detection & one-click install (official installers), embedded terminal, text/markdown reader, tray; ADRs and schema v0 in parallel (M1)
 
 ## Roadmap
 
 | Phase | Goal | Key deliverables |
 |---|---|---|
-| **M0** Skeleton & single agent | One external agent call end to end | ADRs, schema v0, CLI skeleton, adapter, dispatch state machine, minimal mygo window |
-| **M1** Workflows & static routing | Deterministic DAG execution | YAML, DAG scheduler, static router, typed mailbox, checkpoint recovery |
-| **M2** DSH lane | Open-ended ticket loop | Source / Trigger, Eval / Decision / Mandate, Ticket / Assignment / Report, Attention |
-| **M3** Multi-agent & desktop | Usable product shape | Second adapter, HTTP adapter, warm pool, approvals, tray, cron / webhook |
-| **M4** Hardening & release | v0.1 | Secrets vault, backup/restore, contract tests, security review, signed packages |
+| **M0** MVP | Detection → install → run an agent in the terminal within 10 minutes | Three-pane shell, settings page with agent install (official installers), embedded terminal (read-only streaming), text/markdown reader, tray, v0.1 package |
+| **M1** Engine & adapter | One external agent call end to end | ADRs, schema v0, CLI skeleton, adapter, dispatch state machine, interactive terminal |
+| **M2** Workflows & static routing | Deterministic DAG execution | YAML, DAG scheduler, static router, typed mailbox, checkpoint recovery |
+| **M3** DSH lane | Open-ended ticket loop | Source / Trigger, Eval / Decision / Mandate, Ticket / Assignment / Report, Attention |
+| **M4** Multi-agent & approvals | Usable product shape | HTTP adapter, warm pool, approvals, cron / webhook |
+| **M5** Hardening & release | v1.0 | Secrets vault, backup/restore, contract tests, security review, signed packages |
 
 ## Documentation
 

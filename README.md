@@ -124,26 +124,23 @@ steps:
 
 ## 当前状态
 
-- **2026-12-04**：项目立项，确定定位、边界与技术底座
-- 当前处于**方案与 ADR 阶段**，还没有可运行代码
+- **2026-12-04**：项目立项，定位、边界、技术底座与 M0 前全部决策已落定
+- 当前进入 **M0（MVP）开发准备**，还没有可运行代码
 - 已完成：
-  - [立项书 v0.10](docs/立项书.md)：定位、双泳道、核心抽象、数据模型、里程碑、验收标准
+  - [立项书 v0.11](docs/立项书.md)：定位、双泳道、核心抽象、UI 布局、数据模型、MVP 定义、决策记录
   - [功能清单 v0.1](docs/功能清单.md)：166 条功能候选，未排期，不代表 v1 承诺
-- 下一步（不写业务代码）：
-  - 确认首批 agent、Source、Router 模式、Worker 池形态
-  - 产出 ADR-001 ~ ADR-005
-  - 定义 workflow schema v0 与 manifest schema v0
-  - 做 XGo + mygo、XGo + cobra 两个技术 spike
+- 下一步：M0 MVP——三栏框架、agent 检测与一键安装（官方安装命令）、内置终端、文本/MD 阅读器、托盘；并行产出 ADR 与 schema v0（M1）
 
 ## 路线图
 
 | 阶段 | 目标 | 关键交付 |
 |---|---|---|
-| **M0** 骨架与单 agent | 跑通一次外部 agent 调用 | ADR、schema v0、CLI 骨架、Adapter、Dispatch 状态机、mygo 最小窗口 |
-| **M1** 工作流与静态路由 | 确定性的 DAG 执行 | YAML、DAG 调度、静态路由、typed mailbox、断点恢复 |
-| **M2** DSH 泳道 | 开放式工单闭环 | Source / Trigger、Eval / Decision / Mandate、Ticket / Assignment / Report、Attention |
-| **M3** 多 agent 与桌面 | 可用产品雏形 | 第二个 adapter、HTTP adapter、warm pool、审批、托盘、cron / webhook |
-| **M4** 硬化与发布 | v0.1 | 密钥保险箱、备份恢复、契约测试、安全 review、签名打包 |
+| **M0** MVP | 10 分钟完成检测→安装→终端跑通 agent | 三栏框架、设置页与 agent 安装（官方安装命令）、内置终端（只读流式）、文本/MD 阅读器、托盘、v0.1 包 |
+| **M1** 引擎与 adapter | 跑通一次外部 agent 调用 | ADR、schema v0、CLI 骨架、Adapter、Dispatch 状态机、交互式终端 |
+| **M2** 工作流与静态路由 | 确定性的 DAG 执行 | YAML、DAG 调度、静态路由、typed mailbox、断点恢复 |
+| **M3** DSH 泳道 | 开放式工单闭环 | Source / Trigger、Eval / Decision / Mandate、Ticket / Assignment / Report、Attention |
+| **M4** 多 agent 与审批 | 可用产品雏形 | HTTP adapter、warm pool、审批、cron / webhook |
+| **M5** 硬化与发布 | v1.0 | 密钥保险箱、备份恢复、契约测试、安全 review、签名打包 |
 
 ## 文档
 
