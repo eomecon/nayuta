@@ -128,17 +128,19 @@ steps:
 - **2026-12-05**：M0（MVP）开发完成并打包——`nayuta-0.1.0-arm64.dmg`（macOS arm64）
 - MVP 能力：三栏框架与多标签、agent 检测与一键安装（claude / codex / hermes，官方安装命令）、内置终端（Ghostty 仿真）、文本 / Markdown 查看、托盘与单实例
 - 已完成：
-  - [立项书 v0.11](docs/立项书.md)：定位、双泳道、核心抽象、UI 布局、数据模型、MVP 定义、决策记录
+  - [立项书 v0.12](docs/立项书.md)：定位、双泳道、核心抽象、UI 布局、数据模型、MVP 定义、决策记录
   - [功能清单 v0.1](docs/功能清单.md)：166 条功能候选，未排期，不代表 v1 承诺
   - [M0 任务拆解](docs/M0-任务拆解.md)：21 任务 / 5 批次的执行结果与勘误记录
-- 下一步：MVP 人工验收后发布 v0.1.0，进入 M1 引擎与 adapter（`nayuta run` 调通一个外部 agent 并落库）
+  - [M1 任务拆解](docs/M1-任务拆解.md)：项目与文档（三栏工作台），待开工
+- 下一步：MVP 人工验收后发布 v0.1.0，进入 M1 项目与文档；引擎与 adapter 延后为 M1.1
 
 ## 路线图
 
 | 阶段 | 目标 | 关键交付 |
 |---|---|---|
 | **M0** MVP | 10 分钟完成检测→安装→终端跑通 agent | 三栏框架、设置页与 agent 安装（官方安装命令）、内置终端（只读流式）、文本/MD 阅读器、托盘、v0.1 包 |
-| **M1** 引擎与 adapter | 跑通一次外部 agent 调用 | ADR、schema v0、CLI 骨架、Adapter、Dispatch 状态机、交互式终端 |
+| **M1** 项目与文档 | 三栏工作台 | 项目加入/切换、内容区（tab 管理参考 Orca：多标签/分栏/重排）、右侧文档列表、md 渲染、语法高亮 |
+| **M1.1** 引擎与 adapter（延后） | 跑通一次外部 agent 调用 | ADR、schema v0、CLI 骨架、Adapter、Dispatch 状态机、交互式终端 |
 | **M2** 工作流与静态路由 | 确定性的 DAG 执行 | YAML、DAG 调度、静态路由、typed mailbox、断点恢复 |
 | **M3** DSH 泳道 | 开放式工单闭环 | Source / Trigger、Eval / Decision / Mandate、Ticket / Assignment / Report、Attention |
 | **M4** 多 agent 与审批 | 可用产品雏形 | HTTP adapter、warm pool、审批、cron / webhook |

@@ -128,17 +128,19 @@ steps:
 - **2026-12-05**: M0 (MVP) built and packaged — `nayuta-0.1.0-arm64.dmg` (macOS arm64)
 - MVP scope: three-pane shell with tabs, agent detection & one-click install (claude / codex / hermes, official installers), embedded terminal (Ghostty emulation), text / markdown viewing, tray & single instance
 - Completed:
-  - [Project charter v0.11](docs/立项书.md) (Chinese): positioning, dual lanes, core abstractions, UI layout, data model, MVP definition, decision log
+  - [Project charter v0.12](docs/立项书.md) (Chinese): positioning, dual lanes, core abstractions, UI layout, data model, MVP definition, decision log
   - [Feature backlog v0.1](docs/功能清单.md) (Chinese): 166 candidate features, unscheduled, not a v1 commitment
   - [M0 task breakdown](docs/M0-任务拆解.md) (Chinese): 21 tasks / 5 batches with results and corrections
-- Next: accept the MVP, release v0.1.0, then M1 engine & adapter (`nayuta run` calls one external agent end to end)
+  - [M1 task breakdown](docs/M1-任务拆解.md) (Chinese): projects & documents workbench, pending start
+- Next: accept the MVP, release v0.1.0, then M1 projects & documents; the engine & adapter move to M1.1
 
 ## Roadmap
 
 | Phase | Goal | Key deliverables |
 |---|---|---|
 | **M0** MVP | Detection → install → run an agent in the terminal within 10 minutes | Three-pane shell, settings page with agent install (official installers), embedded terminal (read-only streaming), text/markdown reader, tray, v0.1 package |
-| **M1** Engine & adapter | One external agent call end to end | ADRs, schema v0, CLI skeleton, adapter, dispatch state machine, interactive terminal |
+| **M1** Projects & documents | Three-pane workbench | Project add/switch, content area (Orca-style tabs: multi-tab, split, reorder), document list on the right, markdown rendering, syntax highlighting |
+| **M1.1** Engine & adapter (deferred) | One external agent call end to end | ADRs, schema v0, CLI skeleton, adapter, dispatch state machine, interactive terminal |
 | **M2** Workflows & static routing | Deterministic DAG execution | YAML, DAG scheduler, static router, typed mailbox, checkpoint recovery |
 | **M3** DSH lane | Open-ended ticket loop | Source / Trigger, Eval / Decision / Mandate, Ticket / Assignment / Report, Attention |
 | **M4** Multi-agent & approvals | Usable product shape | HTTP adapter, warm pool, approvals, cron / webhook |
