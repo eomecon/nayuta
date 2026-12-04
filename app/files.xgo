@@ -65,7 +65,7 @@ func listFiles(root string) []fileEntry {
 		}
 		name := d.Name()
 		if d.IsDir() {
-			if p != root && (skipDirs[name] || strings.HasPrefix(name, ".")) {
+			if p != root && (name == ".git" || skipDirs[name] || (strings.HasPrefix(name, ".") && name != ".github")) {
 				return fs.SkipDir
 			}
 			return nil

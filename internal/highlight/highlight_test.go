@@ -10,8 +10,31 @@ func TestLang(t *testing.T) {
 	if Lang(".go") != "go" || Lang(".xgo") != "go" || Lang(".yml") != "yaml" {
 		t.Fatal("mapping broken")
 	}
+	if Lang(".ps1") != "ps1" || Lang(".sh") != "sh" || Lang(".json") != "json" {
+		t.Fatal("shell and data languages missing")
+	}
 	if Lang(".png") != "" {
 		t.Fatal("unknown ext should map to empty")
+	}
+}
+
+func TestLinePS1(t *testing.T) {
+	spans := Line("ps1", "# comment")
+	if len(spans) != 1 || spans[0].Style != Comment {
+		t.Fatalf("comment: %+v", spans)
+	}
+	spans = Line("ps1", "if ($x) { Write-Host 'hi' }")
+	foundKeyword, foundStr := false, false
+	for _, s := range spans {
+		if s.Style == Keyword && s.Text == "if" {
+			foundKeyword = true
+		}
+		if s.Style == Str && s.Text == "'hi'" {
+			foundStr = true
+		}
+	}
+	if !foundKeyword || !foundStr {
+		t.Fatalf("keyword=%v string=%v spans=%+v", foundKeyword, foundStr, spans)
 	}
 }
 

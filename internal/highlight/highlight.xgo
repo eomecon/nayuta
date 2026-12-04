@@ -33,6 +33,7 @@ var defs = map[string]langDef{
 	"json": {set("true false null"), nil, []byte{'"'}},
 	"yaml": {set("true false null yes no on off"), []string{"#"}, []byte{'"'}},
 	"sh":   {set("if then elif else fi for while until do done case esac function echo exit return export local set unset source alias in"), []string{"#"}, []byte{'"', '\''}},
+	"ps1":  {set("if elseif else foreach for while do until switch case default break continue function filter return throw try catch finally param begin process end in trap exit class enum using hidden static workflow configuration data dynamicparam"), []string{"#"}, []byte{'"', '\''}},
 }
 
 // Lang maps a file extension to a highlight language, "" if unknown.
@@ -52,6 +53,8 @@ func Lang(ext string) string {
 		return "yaml"
 	case "sh", "bash", "zsh":
 		return "sh"
+	case "ps1", "psm1":
+		return "ps1"
 	}
 	return ""
 }
