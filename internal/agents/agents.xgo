@@ -4,12 +4,11 @@ package agents
 import (
 	"context"
 	"os/exec"
-	"regexp"
 	"strings"
 	"time"
 )
 
-var verRe = regexp.MustCompile(`\d+\.\d+\.\d+`)
+var verRe = regexp`\d+\.\d+\.\d+`!
 
 type Status int
 

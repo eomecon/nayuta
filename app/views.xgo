@@ -44,12 +44,10 @@ func (s *shell) openTab(view string) {
 		return
 	}
 	if view != "terminal" {
-		for i, tb in s.tabs {
-			if tb.view == view {
-				s.sel = i
-				s.refresh()
-				return
-			}
+		for i, tb in s.tabs if tb.view == view {
+			s.sel = i
+			s.refresh()
+			return
 		}
 	}
 	s.seq++

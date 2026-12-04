@@ -69,10 +69,8 @@ func (s *shell) navList(c *ui.Context) {
 func (s *shell) navRow(c *ui.Context, v viewDef) {
 	t := c.Theme()
 	focus := false
-	for i, tb in s.tabs {
-		if tb.view == v.id && i == s.sel {
-			focus = true
-		}
+	for i, tb in s.tabs if tb.view == v.id && i == s.sel {
+		focus = true
 	}
 	bg := t.Surface
 	if focus {
