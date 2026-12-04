@@ -13,8 +13,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.27.4"
-      - name: Build CLI
-        run: go build ./cmd/nayuta
+      - name: Install XGo
+        run: go install github.com/goplus/xgo/cmd/xgo@latest
+      - name: Build CLI (XGo classfiles)
+        run: xgo build -o bin/nayuta ./cmd/nayuta
       - name: Build desktop spike
         run: go build ./app
       - name: Vet

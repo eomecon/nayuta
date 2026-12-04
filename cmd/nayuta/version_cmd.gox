@@ -1,0 +1,5 @@
+short "print nayuta version"
+
+run => {
+	echo "nayuta v0.1.0"
+}

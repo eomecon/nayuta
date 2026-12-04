@@ -1,0 +1,29 @@
+import (
+	"github.com/eomecon/nayuta/internal/agents"
+)
+
+var (
+	Verbose bool `flag:"verbose, short: v, usage: print raw version output"`
+)
+
+short "detect installed agent CLIs"
+
+long `Agents probes the preset agent CLIs (claude, codex, hermes) and
+prints install state, version and path for each.`
+
+run => {
+	for p in agents.Presets() {
+		r := agents.Probe(p)
+		switch r.Status {
+		case agents.StatusInstalled:
+			printf "%-8s installed %-10s %s\n", r.Name, r.Version, r.Path
+		case agents.StatusMissing:
+			printf "%-8s missing\n", r.Name
+		default:
+			printf "%-8s unknown   %s\n", r.Name, r.Raw
+		}
+		if Verbose && r.Raw != "" {
+			println "  raw:", r.Raw
+		}
+	}
+}

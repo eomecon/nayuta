@@ -1,0 +1,6 @@
+short "nayuta - agent orchestration runtime"
+
+long `nayuta organizes external coding agents (claude, codex, hermes)
+with deterministic workflows and authorized tickets.
+
+This is the XGo CLI entry, built with goplus/cobra classfiles.`
