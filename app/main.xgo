@@ -60,7 +60,7 @@ func main() {
 			{Role: mygo.RoleEditMenu},
 			{Label: "显示", Submenu: []*mygo.MenuItem{
 				{Label: "切换项目侧栏", Accelerator: "CmdOrCtrl+B", Click: func(*mygo.MenuItem, *mygo.Window) { s.toggleSidebar() }},
-				{Label: "切换文档栏", Accelerator: "CmdOrCtrl+D", Click: func(*mygo.MenuItem, *mygo.Window) { s.toggleDocs() }},
+				{Label: "切换文档栏", Accelerator: "CmdOrCtrl+L", Click: func(*mygo.MenuItem, *mygo.Window) { s.toggleDocs() }},
 			}},
 			{Role: mygo.RoleViewMenu},
 			{Role: mygo.RoleWindowMenu},

@@ -1,7 +1,11 @@
 package main
 
 import (
+	"os"
+	"os/exec"
+	"os/user"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"github.com/egoist/mygo"
@@ -119,16 +123,21 @@ func (s *shell) root(c *ui.Context) {
 	})
 }
 
-// topBar is the strip over the content and document columns: tabs on the
-// left, the panel toggles at the far right.
+// topBar is the strip over the content and document columns: the sidebar
+// toggle at the left end, tabs next, the document-panel toggle at the
+// far right.
 func (s *shell) topBar(c *ui.Context) {
 	t := c.Theme()
 	ui.Row(c).FillWidth().Padding(6, 8).Gap(4).Background(t.Surface).Children(func() {
+		if !s.sidebar {
+			// the strip starts at the window edge: clear the traffic lights
+			ui.Box(c).Width(70).Shrink(0)
+		}
+		s.iconToggle(c, "toggle-sidebar", panelLeftIcon, s.sidebar, s.toggleSidebar)
 		for i, tb in s.tabs {
 			s.tabButton(c, i, tb)
 		}
 		ui.Box(c).Grow(1)
-		s.iconToggle(c, "toggle-sidebar", panelLeftIcon, s.sidebar, s.toggleSidebar)
 		s.iconToggle(c, "toggle-docs", panelRightIcon, s.docspane, s.toggleDocs)
 	})
 }
@@ -352,6 +361,26 @@ func (s *shell) statusBar(c *ui.Context) {
 		ui.Text(c, "nayuta v0.1.0").TextColor(t.TextMuted).FontSize(12).Grow(1)
 		ui.Textf(c, "项目 %d · 标签 %d", len(s.projects), len(s.tabs)).TextColor(t.TextMuted).FontSize(12)
 	})
+}
+
+// userShell resolves the user's login shell. The directory-service
+// record is authoritative: $SHELL reflects whichever terminal launched
+// the app, not the user's login shell. Install scripts stay on bash
+// regardless: they are POSIX.
+func userShell() string {
+	if u, err := user.Current(); err == nil {
+		if out, err := exec.Command("dscl", ".", "-read", "/Users/"+u.Username, "UserShell").Output(); err == nil {
+			if _, sh, found := strings.Cut(string(out), ": "); found {
+				if sh = strings.TrimSpace(sh); sh != "" {
+					return sh
+				}
+			}
+		}
+	}
+	if sh := os.Getenv("SHELL"); sh != "" {
+		return sh
+	}
+	return "/bin/zsh"
 }
 
 func (s *shell) missing(c *ui.Context, tb tab) {

@@ -53,7 +53,7 @@ func (s *shell) openTab(view string) {
 	id := fmt.Sprintf("%s#%d", view, s.seq)
 	tb := tab{id: id, title: vd.label, view: view}
 	if view == "terminal" {
-		term, err := terminal.New(terminal.Options{})
+		term, err := terminal.New(terminal.Options{Command: []string{userShell(), "-l"}})
 		if err != nil {
 			s.lastEr = "terminal: " + err.Error()
 			s.refresh()
