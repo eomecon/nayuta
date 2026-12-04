@@ -88,7 +88,7 @@ func (s *shell) closeTab(i int) {
 
 func (s *shell) homePage(c *ui.Context) {
 	t := c.Theme()
-	ui.Column(c).Fill().Padding(24).Gap(12).Children(func() {
+	ui.Column(c).Grow(1).FillWidth().Padding(24).Gap(12).Children(func() {
 		ui.Text(c, "nayuta").FontSize(22)
 		ui.Text(c, "M0 shell：三栏框架、多标签、终端插件已就位。设置页与安装器在 Batch 3 接入。").
 			TextColor(t.TextMuted)
@@ -105,11 +105,11 @@ func (s *shell) homePage(c *ui.Context) {
 
 func (s *shell) settingsPage(c *ui.Context) {
 	t := c.Theme()
-	ui.Column(c).Fill().Padding(24).Gap(12).Children(func() {
+	ui.Column(c).Grow(1).FillWidth().Padding(24).Gap(12).Children(func() {
 		ui.Text(c, "设置").FontSize(18)
 		ui.Text(c, "Agent 检测与安装在此页接入（Batch 3，M0-11 ~ M0-16）。").
 			TextColor(t.TextMuted)
-		ui.Column(c).Fill().Gap(8).Children(func() {
+		ui.Column(c).Grow(1).FillWidth().Gap(8).Children(func() {
 			for _, name := range []string{"claude", "codex", "hermes"} {
 				ui.Row(c.Key(name)).Padding(12, 16).Gap(12).Radius(10).Background(t.Surface).Label(name).
 					Children(func() {
@@ -123,7 +123,7 @@ func (s *shell) settingsPage(c *ui.Context) {
 
 func (s *shell) notReadyPage(c *ui.Context, tb tab) {
 	t := c.Theme()
-	ui.Column(c).Fill().Padding(24).Gap(8).Children(func() {
+	ui.Column(c).Grow(1).FillWidth().Padding(24).Gap(8).Children(func() {
 		ui.Textf(c, "%s 尚未实现", tb.title).FontSize(16)
 		ui.Text(c, "M0 只激活：首页 / 终端 / 设置。其余视图随里程碑点亮。").
 			TextColor(t.TextMuted)

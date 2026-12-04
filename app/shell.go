@@ -33,20 +33,18 @@ func (s *shell) refresh() {
 
 // root is the frame: nav list + tabbed main area over a status bar.
 func (s *shell) root(c *ui.Context) {
-	t := c.Theme()
 	ui.Column(c).Fill().Children(func() {
-		ui.Row(c).Grow(1).Fill().Children(func() {
+		ui.Row(c).Grow(1).Fill().AlignItems(ui.Stretch).Children(func() {
 			s.navList(c)
 			s.mainArea(c)
 		})
 		s.statusBar(c)
 	})
-	_ = t
 }
 
 func (s *shell) navList(c *ui.Context) {
 	t := c.Theme()
-	ui.Column(c).Width(220).Fill().Padding(8).Gap(2).Background(t.Surface).Children(func() {
+	ui.Column(c).Width(200).Shrink(0).Padding(8).Gap(2).Background(t.Surface).Children(func() {
 		group := ""
 		for _, v := range viewDefs {
 			if v.group != group {
@@ -87,7 +85,7 @@ func (s *shell) navRow(c *ui.Context, v viewDef) {
 }
 
 func (s *shell) mainArea(c *ui.Context) {
-	ui.Column(c).Grow(1).Fill().Children(func() {
+	ui.Column(c).Grow(1).FillHeight().Children(func() {
 		s.tabBar(c)
 		s.tabContent(c)
 	})
@@ -138,7 +136,7 @@ func (s *shell) tabContent(c *ui.Context) {
 		s.homePage(c)
 	case "terminal":
 		if term := s.terms[tb.id]; term != nil {
-			terminal.View(c, term).Fill()
+			terminal.View(c, term).Grow(1).FillWidth()
 		} else {
 			s.missing(c, tb)
 		}
@@ -159,7 +157,7 @@ func (s *shell) statusBar(c *ui.Context) {
 
 func (s *shell) missing(c *ui.Context, tb tab) {
 	t := c.Theme()
-	ui.Column(c).Fill().Padding(24).Children(func() {
+	ui.Column(c).Grow(1).FillWidth().Padding(24).Children(func() {
 		ui.Textf(c, "terminal for %q is gone", tb.id).TextColor(t.Danger)
 	})
 }
