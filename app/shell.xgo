@@ -34,6 +34,8 @@ type shell struct {
 	docsFor  string
 	page     string
 	settings string
+	sidebar  bool
+	docspane bool
 }
 
 func newShell() *shell {
@@ -42,7 +44,19 @@ func newShell() *shell {
 		files:    map[string]*fileDoc{},
 		active:   -1,
 		settings: "agents",
+		sidebar:  true,
+		docspane: true,
 	}
+}
+
+func (s *shell) toggleSidebar() {
+	s.sidebar = !s.sidebar
+	s.refresh()
+}
+
+func (s *shell) toggleDocs() {
+	s.docspane = !s.docspane
+	s.refresh()
 }
 
 func (s *shell) refresh() {
@@ -72,9 +86,13 @@ func (s *shell) root(c *ui.Context) {
 	}
 	ui.Column(c).Fill().Children(func() {
 		ui.Row(c).Grow(1).Fill().AlignItems(ui.Stretch).Children(func() {
-			s.projectSidebar(c)
+			if s.sidebar {
+				s.projectSidebar(c)
+			}
 			s.mainArea(c)
-			s.docsPanel(c)
+			if s.docspane {
+				s.docsPanel(c)
+			}
 		})
 		s.statusBar(c)
 	})
@@ -225,6 +243,21 @@ func (s *shell) tabBar(c *ui.Context) {
 	ui.Row(c).Padding(4, 8).Gap(4).Background(t.Background).Children(func() {
 		for i, tb in s.tabs {
 			s.tabButton(c, i, tb)
+		}
+		ui.Box(c).Grow(1)
+		sidebarLabel := "侧栏"
+		if s.sidebar {
+			sidebarLabel = "侧栏 ✓"
+		}
+		docsLabel := "文档"
+		if s.docspane {
+			docsLabel = "文档 ✓"
+		}
+		if ui.Button(c, sidebarLabel).Clicked() {
+			s.toggleSidebar()
+		}
+		if ui.Button(c, docsLabel).Clicked() {
+			s.toggleDocs()
 		}
 	})
 }
