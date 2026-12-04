@@ -1,0 +1,7 @@
+{
+  "name": "nayuta",
+  "identifier": "com.eomecon.nayuta",
+  "version": "0.1.0",
+  "copyright": "© 2026 eomecon",
+  "macos": { "minimumSystemVersion": "13.0" }
+}

@@ -125,11 +125,13 @@ steps:
 ## Status
 
 - **2026-12-04**: chartered; positioning, boundaries, stack, and all pre-M0 decisions settled
-- Entering **M0 (MVP) development preparation**; no runnable code yet
+- **2026-12-05**: M0 (MVP) built and packaged — `nayuta-0.1.0-arm64.dmg` (macOS arm64)
+- MVP scope: three-pane shell with tabs, agent detection & one-click install (claude / codex / hermes, official installers), embedded terminal (Ghostty emulation), text / markdown viewing, tray & single instance
 - Completed:
   - [Project charter v0.11](docs/立项书.md) (Chinese): positioning, dual lanes, core abstractions, UI layout, data model, MVP definition, decision log
   - [Feature backlog v0.1](docs/功能清单.md) (Chinese): 166 candidate features, unscheduled, not a v1 commitment
-- Next: M0 MVP—three-pane shell, agent detection & one-click install (official installers), embedded terminal, text/markdown reader, tray; ADRs and schema v0 in parallel (M1)
+  - [M0 task breakdown](docs/M0-任务拆解.md) (Chinese): 21 tasks / 5 batches with results and corrections
+- Next: accept the MVP, release v0.1.0, then M1 engine & adapter (`nayuta run` calls one external agent end to end)
 
 ## Roadmap
 
