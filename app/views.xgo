@@ -26,7 +26,6 @@ var viewDefs = []viewDef{
 	{ id: "automations", label: "自动化", group: "资源", ready: false },
 	{ id: "artifacts", label: "产物", group: "资源", ready: true },
 	{ id: "terminal", label: "终端", group: "系统", ready: true },
-	{ id: "settings", label: "设置", group: "系统", ready: true },
 }
 
 func lookupView(id string) (viewDef, bool) {
@@ -107,7 +106,7 @@ func (s *shell) homePage(c *ui.Context) {
 				s.openTab("artifacts")
 			}
 			if ui.Button(c, "打开设置").Clicked() {
-				s.openTab("settings")
+				s.enterSettings()
 			}
 		})
 	})

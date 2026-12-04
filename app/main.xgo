@@ -71,6 +71,9 @@ func main() {
 		}
 		s.ensureAgents()
 		go agents.ProbeAll(agents.Presets(), s.probeInto)
+		if os.Getenv("NAYUTA_VIEW") == "settings" {
+			s.enterSettings()
+		}
 		s.show()
 	})
 	mygo.App.OnWindowAllClosed(func() {})

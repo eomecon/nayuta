@@ -51,6 +51,10 @@ var binExts = map[string]bool{
 	"woff2": true, "ttf": true, "otf": true,
 }
 
+var skipFiles = map[string]bool{
+	"xgo_autogen.go": true, "go.work": true, "go.work.sum": true,
+}
+
 // listFiles walks root into a flat, path-sorted list of viewable files.
 func listFiles(root string) []fileEntry {
 	var out []fileEntry
@@ -63,6 +67,9 @@ func listFiles(root string) []fileEntry {
 			if p != root && (skipDirs[name] || strings.HasPrefix(name, ".")) {
 				return fs.SkipDir
 			}
+			return nil
+		}
+		if skipFiles[name] {
 			return nil
 		}
 		if strings.HasPrefix(name, ".") || len(out) >= listCap {

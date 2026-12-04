@@ -32,13 +32,16 @@ type shell struct {
 	active   int
 	docs     []fileEntry
 	docsFor  string
+	page     string
+	settings string
 }
 
 func newShell() *shell {
 	return &shell{
-		terms:  map[string]*terminal.Terminal{},
-		files:  map[string]*fileDoc{},
-		active: -1,
+		terms:    map[string]*terminal.Terminal{},
+		files:    map[string]*fileDoc{},
+		active:   -1,
+		settings: "agents",
 	}
 }
 
@@ -48,9 +51,25 @@ func (s *shell) refresh() {
 	}
 }
 
-// root is the frame: project sidebar | content | document list, over a
-// status bar.
+// enterSettings and leaveSettings switch the whole content area between
+// the tabbed workbench and the full-page settings view.
+func (s *shell) enterSettings() {
+	s.page = "settings"
+	s.refresh()
+}
+
+func (s *shell) leaveSettings() {
+	s.page = ""
+	s.refresh()
+}
+
+// root is the window frame. Settings is a full page: it takes over the
+// whole window, not just the content column.
 func (s *shell) root(c *ui.Context) {
+	if s.page == "settings" {
+		s.settingsPage(c)
+		return
+	}
 	ui.Column(c).Fill().Children(func() {
 		ui.Row(c).Grow(1).Fill().AlignItems(ui.Stretch).Children(func() {
 			s.projectSidebar(c)
@@ -75,7 +94,7 @@ func (s *shell) projectSidebar(c *ui.Context) {
 		}
 		ui.Box(c).Grow(1)
 		if ui.Button(c, "⚙ 设置").Clicked() {
-			s.openTab("settings")
+			s.enterSettings()
 		}
 	})
 }
@@ -251,7 +270,7 @@ func (s *shell) tabContent(c *ui.Context) {
 			s.missing(c, tb)
 		}
 	case "settings":
-		s.settingsPage(c)
+		s.enterSettings()
 	case "artifacts":
 		s.artifactsPage(c)
 	case "file":
