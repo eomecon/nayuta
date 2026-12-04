@@ -30,7 +30,7 @@ var viewDefs = []viewDef{
 }
 
 func lookupView(id string) (viewDef, bool) {
-	for _, v := range viewDefs {
+	for v in viewDefs {
 		if v.id == id {
 			return v, true
 		}
@@ -44,7 +44,7 @@ func (s *shell) openTab(view string) {
 		return
 	}
 	if view != "terminal" {
-		for i, tb := range s.tabs {
+		for i, tb in s.tabs {
 			if tb.view == view {
 				s.sel = i
 				s.refresh()

@@ -52,7 +52,7 @@ func (s *shell) navList(c *ui.Context) {
 	t := c.Theme()
 	ui.Column(c).Width(200).Shrink(0).Padding(8).Gap(2).Background(t.Surface).Children(func() {
 		group := ""
-		for _, v := range viewDefs {
+		for v in viewDefs {
 			if v.group != group {
 				group = v.group
 				if group != "" {
@@ -69,7 +69,7 @@ func (s *shell) navList(c *ui.Context) {
 func (s *shell) navRow(c *ui.Context, v viewDef) {
 	t := c.Theme()
 	focus := false
-	for i, tb := range s.tabs {
+	for i, tb in s.tabs {
 		if tb.view == v.id && i == s.sel {
 			focus = true
 		}
@@ -100,7 +100,7 @@ func (s *shell) mainArea(c *ui.Context) {
 func (s *shell) tabBar(c *ui.Context) {
 	t := c.Theme()
 	ui.Row(c).Padding(4, 8).Gap(4).Background(t.Background).Children(func() {
-		for i, tb := range s.tabs {
+		for i, tb in s.tabs {
 			s.tabButton(c, i, tb)
 		}
 	})

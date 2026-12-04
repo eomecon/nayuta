@@ -78,8 +78,8 @@ func (s *shell) show() {
 // trayIcon draws a 32x32 template image: a filled circle.
 func trayIcon() []byte {
 	img := image.NewNRGBA(image.Rect(0, 0, 32, 32))
-	for y := range 32 {
-		for x := range 32 {
+	for y in :32 {
+		for x in :32 {
 			if dx, dy := x-16, y-16; dx*dx+dy*dy <= 12*12 {
 				img.Set(x, y, color.Black)
 			}

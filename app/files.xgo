@@ -50,7 +50,7 @@ func loadFileDoc(path string) (*fileDoc, error) {
 		d.blocks = mdview.Parse([]byte(text))
 	} else {
 		text = strings.ReplaceAll(text, "\r\n", "\n")
-		for _, ln := range strings.Split(text, "\n") {
+		for ln in strings.Split(text, "\n") {
 			if len(ln) > lineCap {
 				ln = ln[:lineCap] + " …"
 			}
@@ -97,7 +97,7 @@ func (s *shell) filePage(c *ui.Context, tb tab) {
 				s.renderMD(c, doc.blocks)
 			} else {
 				ui.Column(c).FillWidth().Padding(16, 24).Gap(2).Children(func() {
-					for i, ln := range doc.lines {
+					for i, ln in doc.lines {
 						ui.Row(c.Key(fmt.Sprintf("l%d", i))).Children(func() {
 							ui.Textf(c, "%6d  %s", i+1, ln).FontSize(13)
 						})
@@ -111,7 +111,7 @@ func (s *shell) filePage(c *ui.Context, tb tab) {
 func (s *shell) renderMD(c *ui.Context, blocks []mdview.Block) {
 	t := c.Theme()
 	ui.Column(c).FillWidth().Padding(24, 32).Gap(10).Children(func() {
-		for i, b := range blocks {
+		for i, b in blocks {
 			key := fmt.Sprintf("b%d", i)
 			switch b.Kind {
 			case mdview.Heading:
@@ -127,7 +127,7 @@ func (s *shell) renderMD(c *ui.Context, blocks []mdview.Block) {
 					if b.Lang != "" {
 						ui.Text(c, b.Lang).TextColor(t.TextMuted).FontSize(12)
 					}
-					for j, ln := range strings.Split(b.Text, "\n") {
+					for j, ln in strings.Split(b.Text, "\n") {
 						ui.Row(c.Key(fmt.Sprintf("%s:%d", key, j))).Children(func() {
 							ui.Text(c, ln).FontSize(13)
 						})

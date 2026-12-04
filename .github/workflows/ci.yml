@@ -15,9 +15,16 @@ jobs:
           go-version: "1.27.4"
       - name: Install XGo
         run: go install github.com/goplus/xgo/cmd/xgo@latest
-      - name: Build CLI (XGo classfiles)
+      - name: Syntax check
+        run: xgo go -t ./...
+      - name: Unit tests
+        run: xgo test ./internal/...
+      - name: Build CLI (cobra classfiles)
         run: xgo build -o bin/nayuta ./cmd/nayuta
-      - name: Build desktop spike
-        run: go build ./app
-      - name: Vet
-        run: go vet ./...
+      - name: Build desktop app
+        run: xgo build -o bin/nayuta-spike ./app
+      - name: Go toolchain reads generated code
+        run: |
+          xgo go ./app ./internal/...
+          go build ./app ./internal/...
+          go vet ./app ./internal/...

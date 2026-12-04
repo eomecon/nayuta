@@ -9,6 +9,8 @@ import (
 	"time"
 )
 
+var verRe = regexp.MustCompile(`\d+\.\d+\.\d+`)
+
 type Status int
 
 const (
@@ -27,8 +29,6 @@ func (s Status) String() string {
 		return "unknown"
 	}
 }
-
-var verRe = regexp.MustCompile(`\d+\.\d+\.\d+`)
 
 // Preset is a data-driven agent CLI definition: probe and official install.
 type Preset struct {
@@ -61,7 +61,7 @@ func Presets() []Preset {
 }
 
 func ByName(name string) (Preset, bool) {
-	for _, p := range Presets() {
+	for p in Presets() {
 		if p.Name == name {
 			return p, true
 		}
@@ -105,7 +105,7 @@ func Probe(p Preset) Result {
 // ProbeAll probes every preset concurrently; onResult is called once per result.
 func ProbeAll(ps []Preset, onResult func(Result)) {
 	done := make(chan struct{}, len(ps))
-	for _, p := range ps {
+	for p in ps {
 		go func(p Preset) {
 			onResult(Probe(p))
 			done <- struct{}{}

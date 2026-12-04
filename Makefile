@@ -1,7 +1,7 @@
-GO ?= go
 XGO ?= xgo
+MYGO ?= mygo
 
-.PHONY: build cli desktop run tidy vet test clean
+.PHONY: build cli desktop dist test check tidy clean
 
 build: cli desktop
 
@@ -9,19 +9,23 @@ cli:
 	$(XGO) build -o bin/nayuta ./cmd/nayuta
 
 desktop:
-	$(GO) build -o bin/nayuta-spike ./app
+	$(XGO) build -o bin/nayuta-spike ./app
 
-run:
-	$(GO) run ./app
-
-tidy:
-	$(GO) mod tidy
-
-vet:
-	$(GO) vet ./...
+# dist pre-generates xgo_autogen.go because mygo build drives the plain
+# go toolchain, which reads only the generated files.
+dist:
+	$(XGO) go ./app ./internal/...
+	cd app && $(MYGO) build -skip-notarize
 
 test:
-	$(GO) test ./...
+	$(XGO) test ./internal/...
+
+check:
+	$(XGO) go -t ./...
+
+tidy:
+	$(XGO) mod tidy
 
 clean:
 	rm -rf bin
+	$(XGO) clean

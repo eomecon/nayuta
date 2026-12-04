@@ -26,7 +26,7 @@ func (s *shell) probeInto(r agents.Result) {
 }
 
 func (s *shell) reprobe(names ...string) {
-	for _, n := range names {
+	for n in names {
 		p, ok := agents.ByName(n)
 		if !ok {
 			continue
@@ -56,7 +56,7 @@ func (s *shell) settingsPage(c *ui.Context) {
 		ui.Text(c, "安装走各官方安装命令，过程在内置终端可见；装完自动重新检测。").
 			TextColor(t.TextMuted)
 		ui.Column(c).Grow(1).FillWidth().Gap(8).Children(func() {
-			for _, p := range agents.Presets() {
+			for p in agents.Presets() {
 				s.agentCard(c, p)
 			}
 		})
@@ -131,7 +131,7 @@ func (s *shell) installOne(name string) {
 func (s *shell) installAll() {
 	var cmds []string
 	var names []string
-	for _, p := range agents.Presets() {
+	for p in agents.Presets() {
 		if r, ok := s.agentStatus(p.Name); ok && r.Status == agents.StatusInstalled {
 			continue
 		}
