@@ -1,6 +1,8 @@
 XGO ?= xgo
-# mygo installs into $(go env GOPATH)/bin, which is often not on PATH.
-MYGO ?= $(shell command -v mygo 2>/dev/null || echo "$$(go env GOPATH 2>/dev/null)/bin/mygo")
+# mygo runs through the tool directive in go.mod, so no PATH setup is
+# needed; GOROOT is dropped because a stale gvm GOROOT breaks the go
+# toolchain mix.
+MYGO ?= env -u GOROOT go tool mygo
 
 .PHONY: build cli desktop dist test check tidy clean
 
@@ -13,11 +15,10 @@ desktop:
 	$(XGO) build -o bin/nayuta-spike ./app
 
 # dist pre-generates xgo_autogen.go because mygo build drives the plain
-# go toolchain, which reads only the generated files; GOROOT is dropped
-# because a stale gvm GOROOT breaks the go toolchain mix.
+# go toolchain, which reads only the generated files.
 dist:
 	env -u GOROOT $(XGO) go ./app ./internal/...
-	cd app && env -u GOROOT $(MYGO) build -skip-notarize
+	cd app && $(MYGO) build -skip-notarize
 
 test:
 	$(XGO) test ./internal/...
