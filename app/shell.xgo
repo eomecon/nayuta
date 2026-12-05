@@ -16,9 +16,10 @@ import (
 )
 
 type tab struct {
-	id    string
-	title string
-	view  string
+	id      string
+	title   string
+	view    string
+	preview bool
 }
 
 // icon parses the shapes of a 24×24 stroked icon, drawn in currentColor
@@ -341,10 +342,19 @@ func (s *shell) tabButton(c *ui.Context, i int, tb tab) {
 	ui.Row(c.Key(tb.id)).Padding(2, 4).Radius(8).Background(bg).Label(tb.title).Children(func() {
 		inner := ui.Row(c.Key(tb.id + ":label")).Padding(6, 12).Label(tb.title)
 		inner.Children(func() {
-			ui.Text(c, tb.title)
+			title := tb.title
+			if tb.preview {
+				title = title + " ○"
+			}
+			ui.Text(c, title)
 		})
 		if inner.Clicked() {
 			s.sel = i
+			s.refresh()
+		}
+		if inner.DoubleClicked() && tb.preview {
+			// double click pins the preview, as in VS Code
+			s.tabs[i].preview = false
 			s.refresh()
 		}
 		closeBtn := ui.Row(c.Key(tb.id + ":close")).Padding(6, 8).Label("close")

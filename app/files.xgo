@@ -150,12 +150,35 @@ func (s *shell) openFileTab(path string) {
 		s.refresh()
 		return
 	}
+	// focus an already open file
+	for i, tb in s.tabs {
+		if tb.view != "file" {
+			continue
+		}
+		if d := s.files[tb.id]; d != nil && d.path == path {
+			s.sel = i
+			s.refresh()
+			return
+		}
+	}
+	// a preview tab is replaced by the next preview, VS Code style
+	if s.sel >= 0 && s.sel < len(s.tabs) && s.tabs[s.sel].preview {
+		id := s.tabs[s.sel].id
+		s.mu.Lock()
+		delete(s.files, id)
+		s.files[id] = doc
+		s.opened = path
+		s.tabs[s.sel].title = filepath.Base(path)
+		s.mu.Unlock()
+		s.refresh()
+		return
+	}
 	s.seq++
 	id := fmt.Sprintf("file#%d", s.seq)
 	s.mu.Lock()
 	s.files[id] = doc
 	s.opened = path
-	s.tabs = append(s.tabs, tab{id: id, title: filepath.Base(path), view: "file"})
+	s.tabs = append(s.tabs, tab{id: id, title: filepath.Base(path), view: "file", preview: true})
 	s.sel = len(s.tabs) - 1
 	s.mu.Unlock()
 	s.refresh()
